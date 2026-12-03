@@ -3,7 +3,7 @@ from src.Board import Board
 from src.Colour import Colour
 from src.Move import Move
 
-from Group044.MCTS import MCTS
+from .MCTS import MCTS
 from random import choice
 import math
 
@@ -15,7 +15,19 @@ class MonteCarloAgent(AgentBase):
         super().__init__(colour)
         self.iterations = SEARCH_BUDGET
         self.exp_constant = EXPLORATION_CONSTANT
-        self.mcts = MCTS()
+        self.mcts = MCTS(self.iterations, self.exp_constant)
         
     def make_move(self, turn: int, board: Board, opp_move: Move | None) -> Move:
-        return super().make_move(turn, board, opp_move)
+        # Decide on swapping
+        if turn == 2 and opp_move is not None and self.should_swap(opp_move, board.size):
+            return Move(-1, -1)
+        # Perform main mcts search
+        return self.mcts.search(board, self.colour)
+    
+    @staticmethod
+    def should_swap(move: Move, size: int) -> bool:
+        # Check if the opponent played within an inner region of the board
+        # If so, swap, as central positions can be better
+        margin = 2
+        in_margin = margin <= move.x < size-margin and margin <= move.y < size - margin
+        return in_margin
