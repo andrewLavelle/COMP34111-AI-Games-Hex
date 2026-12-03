@@ -51,3 +51,10 @@ class MCTSNode():
                 for x in range(size)
                 for y in range(size)
                 if self.board.tiles[x][y].colour is None]
+
+    def can_expand(self, k: float = 2.0, alpha: float = 0.5) -> bool:
+        # Gradually increase the number of allowed children as visits increase
+        max_children = max(1, int(k * self.visits ** alpha))
+
+        # Expand only if untried moves remain and the child limit is not reached
+        return (not self.is_fully_expanded() and len(self.children) < max_children)

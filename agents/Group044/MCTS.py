@@ -7,6 +7,7 @@ from src.Board import Board
 from src.Colour import Colour
 from src.Move import Move
 from .MCTSNode import MCTSNode, opposite
+from .Heuristics import evaluate_move
 
 class MCTS():
     def __init__(self, iterations: int, exp_constant: float, time_limit: float | None = None) -> None:
@@ -33,12 +34,24 @@ class MCTS():
             self.backprop(node, winner)
         
         return self.best_move(self.root)
-    
+
+    """
     def select(self, node: MCTSNode) -> MCTSNode:
         while not node.is_terminal() and node.is_fully_expanded():
             node = node.best_child(self.exp_constant)
         return node
-    
+    """
+
+    def select(self, node: MCTSNode) -> MCTSNode:
+        while not node.is_terminal():
+            # Progressive widening allows deeper search before full expansion
+            if node.can_expand():
+                return node
+            # If expansion is restricted, select an existing child using UCT
+            node = node.best_child(self.exp_constant)
+        return node
+
+    """
     def expand(self, node: MCTSNode) -> MCTSNode:
         # Generate and perform random move
         move = node.untried_moves.pop(random.randrange(len(node.untried_moves)))
@@ -50,7 +63,24 @@ class MCTS():
         node.children.append(child)
         
         return child
-    
+    """
+
+    def expand(self, node: MCTSNode) -> MCTSNode:
+        # Sample a small subset of untried moves to reduce evaluation cost
+        candidates = random.sample(node.untried_moves, min(5, len(node.untried_moves)))
+
+        # Prioritise moves with better shortest-path evaluations.
+        move = max(candidates, key=lambda m: evaluate_move(node.board, m, node.player_to_move))
+
+        node.untried_moves.remove(move)
+        new_board = deepcopy(node.board)
+        new_board.set_tile_colour(move.x, move.y, node.player_to_move)
+
+        child = MCTSNode(new_board, opposite(node.player_to_move), node, move, node.player_to_move)
+        node.children.append(child)
+
+        return child
+        
     def simulate(self, node: MCTSNode) -> Colour:
         board = deepcopy(node.board)
         if not node.is_terminal():
