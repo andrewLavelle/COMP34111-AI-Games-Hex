@@ -4,6 +4,7 @@ from src.Colour import Colour
 from src.Move import Move
 
 from .MCTS import MCTS
+from .Heuristics import should_swap_opening
 from random import choice
 import math
 
@@ -26,8 +27,4 @@ class MonteCarloAgent(AgentBase):
     
     @staticmethod
     def should_swap(move: Move, size: int) -> bool:
-        # Check if the opponent played within an inner region of the board
-        # If so, swap, as central positions can be better
-        margin = 2
-        in_margin = margin <= move.x < size-margin and margin <= move.y < size - margin
-        return in_margin
+        return should_swap_opening(move, size)
