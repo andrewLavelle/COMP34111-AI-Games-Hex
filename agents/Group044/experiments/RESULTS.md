@@ -63,3 +63,47 @@
 | Crashes | 0 |
 
 **Conclusion:** Preliminary results suggest that shortest-path-guided expansion can improve playing strength at a fixed iteration budget. However, evaluating multiple candidate moves introduces substantial computational overhead. Further experiments will investigate eliminating unnecessary board copies, reducing candidate sample size and limiting heuristic evaluation to shallower nodes. Equal-time-budget comparisons are required to determine whether the improvement remains beneficial under practical time constraints.
+
+## Experiment 03 — Optimised Heuristic Expansion
+
+**Objective:** Reduce the computational overhead of shortest-path-guided expansion without changing its evaluation or move selection behaviour.
+
+**Modification:** Replace candidate board deepcopies with temporary stone placement and restoration using a try/finally block.
+
+**Configuration:**
+- Same configuration as Experiment 02
+- Candidate sample size: 5
+- Maximum board deepcopies per expansion reduced from 6 to 1
+
+**Correctness and microbenchmark results:**
+
+| Metric | Result |
+|---|---|
+| Evaluation equivalence tests | 546/546 passed |
+| Board state preservation | All tests passed |
+| Number of benchmark evaluations | 5000 |
+| Original evaluation time | 4.6629s |
+| Optimised evaluation time | 1.3921s |
+| Evaluation speedup | 3.35x |
+| Evaluation time reduction | 70.15% |
+
+**Game benchmark results:**
+
+| Metric | Result |
+|---|---|
+| Games | 10 |
+| Wins | 8 |
+| Losses | 2 |
+| Win rate | 80% |
+| Red starting position | 5/5 |
+| Blue starting position | 3/5 |
+| Average total move time | 84.936s |
+| Move sequence equivalence (E02 vs E03) | 10/10 identical |
+| Baseline average total move time | 45.967s |
+| Original heuristic average time | 164.747s |
+| Agent speedup over E02 | 1.94x |
+| Agent runtime reduction | 48.44% |
+| Timeouts | 0 |
+| Crashes | 0 |
+
+**Conclusion:** Eliminating unnecessary board copies substantially reduced computational overhead while preserving evaluation scores and observed game outcomes. The optimised implementation achieved the same 80% win rate as the original heuristic while reducing average agent execution time by 48.44%. Further experiments will investigate candidate sample size and heuristic application depth.
