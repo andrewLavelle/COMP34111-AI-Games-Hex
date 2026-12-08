@@ -36,7 +36,7 @@ All three agents use the original MCTS (select, expand, simulate, backprop and s
 
 ## Experiment 05: Fixed Time per Move
 
-**Commit:** <hash>
+**Commit:** b971d3f
 
 **Objective:** Test whether searching for a fixed amount of time per move, instead of a fixed number of iterations, changes the agent's strength.
 
@@ -67,7 +67,7 @@ All three agents use the original MCTS (select, expand, simulate, backprop and s
 
 ## Experiment 06: Dynamic Time Allocation
 
-**Commit:** <hash>
+**Commit:** b971d3f
 
 **Objective:** Test whether dividing the remaining clock across the estimated number of moves left uses time more effectively than a fixed budget.
 
