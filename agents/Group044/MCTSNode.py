@@ -30,7 +30,7 @@ class MCTSNode():
     
     def uct_score(self, exp_constant: float) -> float:
         # Unvisited nodes have high importance
-        if self.visits == 0:
+        if self.visits == 0 or self.parent is None:
             return float("inf")
         # UCT formula
         exploitation = self.wins / self.visits

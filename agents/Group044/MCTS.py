@@ -65,10 +65,12 @@ class MCTS():
         
         return Colour.RED if board.has_ended(Colour.RED) else Colour.BLUE
     
-    def backprop(self, node: MCTSNode, winner: Colour) -> None:
+    def backprop(self, node: MCTSNode | None, winner: Colour) -> None:
         while node is not None:
             node.update(winner)
             node = node.parent
     
     def best_move(self, root: MCTSNode) -> Move:
-        return max(root.children, key=lambda c: c.visits).move
+        best_move = max(root.children, key=lambda c: c.visits)
+        assert best_move.move is not None
+        return best_move.move
