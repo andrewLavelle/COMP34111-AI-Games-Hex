@@ -113,3 +113,43 @@ The next step is to reduce this overhead by avoiding unnecessary board copies. O
 The optimised agent achieved the same 80% win rate as the original heuristic agent and produced identical move sequences in all 10 games. Its average total move time decreased from 164.747s to 84.936s, a reduction of 48.44%.
 
 The agent is still slower than the original MCTS baseline, but the optimisation has reduced the cost of using the heuristic without affecting its behaviour in the tested games. Further improvements could involve testing smaller candidate sample sizes or limiting heuristic evaluation to shallower nodes.
+
+## Experiment 09: Combined Progressive Widening and Heuristic Expansion
+
+**Commit:** c699201
+
+**Objective:** Test whether combining progressive widening and optimised heuristic expansion improves playing strength compared to using either approach individually.
+
+**Configuration:**
+
+- Board size: 11×11
+- Search budget: 1000 iterations
+- Exploration constant: √2
+- k = 2.0
+- α = 0.5
+- Candidate sample size: 5
+- Heuristic: Optimised shortest-path evaluation
+- Seeds: 1–5, playing as both Red and Blue
+
+**Playing strength:**
+
+| Opponent               | Games | Wins | Losses | Win rate | Red wins | Blue wins |
+| ---------------------- | ----: | ---: | -----: | -------: | -------: | --------: |
+| Original MCTS baseline |    10 |    9 |      1 |      90% |      4/5 |       5/5 |
+| Progressive widening   |    10 |    8 |      2 |      80% |      3/5 |       5/5 |
+| Optimised heuristic    |    10 |    6 |      4 |      60% |      4/5 |       2/5 |
+| Total                  |    30 |   23 |      7 |   76.67% |    11/15 |     12/15 |
+
+**Computational performance:**
+
+| Opponent               | Combined time/game | Opponent time/game | Runtime change | Timeouts | Crashes |
+| ---------------------- | -----------------: | -----------------: | -------------: | -------: | ------: |
+| Original MCTS baseline |            93.612s |            50.779s |        +84.35% |        0 |       0 |
+| Progressive widening   |            78.641s |            42.519s |        +84.95% |        0 |       0 |
+| Optimised heuristic    |            71.013s |            71.055s |         −0.06% |        0 |       0 |
+
+**Conclusion:** The combined agent performed well against all three opponents, winning 23 out of 30 games. It achieved a 90% win rate against the original baseline and an 80% win rate against progressive widening alone.
+
+Against the optimised heuristic agent, it achieved a 60% win rate with almost identical average runtime. This suggests that progressive widening and heuristic-guided expansion may work well together.
+
+However, the sample size is small and the agents were tested using equal iteration budgets rather than equal time budgets. Further testing under equal time budgets and parameter tuning would help determine the best configuration.
