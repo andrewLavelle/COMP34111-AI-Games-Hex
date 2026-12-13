@@ -11,10 +11,10 @@ SEARCH_BUDGET = 1000
 EXPLORATION_CONSTANT = math.sqrt(2)
 
 class MonteCarloAgent(AgentBase):
-    def __init__(self, colour: Colour) -> None:
+    def __init__(self, colour: Colour, iterations: int=SEARCH_BUDGET, exp_constant: float=EXPLORATION_CONSTANT) -> None:
         super().__init__(colour)
-        self.iterations = SEARCH_BUDGET
-        self.exp_constant = EXPLORATION_CONSTANT
+        self.iterations = iterations
+        self.exp_constant = exp_constant
         self.mcts = MCTS(self.iterations, self.exp_constant)
         
     def make_move(self, turn: int, board: Board, opp_move: Move | None) -> Move:
