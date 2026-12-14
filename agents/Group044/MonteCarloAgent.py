@@ -3,14 +3,13 @@ from src.Board import Board
 from src.Colour import Colour
 from src.Move import Move
 
-from .MCTS import MCTS
-from .SwapHeuristics import should_swap_opening
+from agents.Group044.MCTS import MCTS
+from agents.Group044.SwapHeuristics import should_swap_opening
 from random import choice
-import math
 import time
 
 # Selection + search constants
-SEARCH_BUDGET = 5000 # Changed this from 2000 since dynamic time limit allows for different search budget, may change later
+SEARCH_BUDGET = 10000 # Changed this from 2000 since dynamic time limit allows for different search budget, may change later
 EXPLORATION_CONSTANT = 0.25
 # Time management constants
 TOTAL_BUDGET = 60.0

@@ -3,8 +3,7 @@ from collections import deque
 from src.Board import Board
 from src.Colour import Colour
 from src.Move import Move
-from .MCTSNode import opposite
-from copy import deepcopy
+from agents.Group044.MCTSNode import opposite
 
 
 NEIGHBOURS = [

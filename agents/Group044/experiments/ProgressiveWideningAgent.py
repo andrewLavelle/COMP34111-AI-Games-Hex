@@ -1,6 +1,6 @@
-from ..MCTS import MCTS
-from ..MCTSNode import MCTSNode
-from ..MonteCarloAgent import MonteCarloAgent
+from agents.Group044.MCTS import MCTS
+from agents.Group044.MCTSNode import MCTSNode
+from agents.Group044.MonteCarloAgent import MonteCarloAgent
 
 
 class ProgressiveWideningMCTS(MCTS):

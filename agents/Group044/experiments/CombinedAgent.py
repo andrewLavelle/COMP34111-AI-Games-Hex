@@ -1,6 +1,6 @@
-from ..MonteCarloAgent import MonteCarloAgent
-from .ProgressiveWideningAgent import ProgressiveWideningMCTS
-from .OptimisedHeuristicExpansionAgent import OptimisedHeuristicExpansionMCTS
+from agents.Group044.MonteCarloAgent import MonteCarloAgent
+from agents.Group044.experiments.ProgressiveWideningAgent import ProgressiveWideningMCTS
+from agents.Group044.experiments.OptimisedHeuristicExpansionAgent import OptimisedHeuristicExpansionMCTS
 
 
 class CombinedMCTS(OptimisedHeuristicExpansionMCTS):

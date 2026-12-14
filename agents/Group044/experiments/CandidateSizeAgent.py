@@ -1,11 +1,11 @@
 import random
 from copy import deepcopy
 
-from ..MCTSNode import MCTSNode, opposite
-from ..MonteCarloAgent import MonteCarloAgent
-from .CombinedAgent import CombinedMCTS
-from .OptimisedHeuristicExpansionAgent import evaluate_move_optimised
-from .EqualTimeAgent import MOVE_TIME, MAX_ITERATIONS
+from agents.Group044.MCTSNode import MCTSNode, opposite
+from agents.Group044.MonteCarloAgent import MonteCarloAgent
+from agents.Group044.experiments.CombinedAgent import CombinedMCTS
+from agents.Group044.experiments.OptimisedHeuristicExpansionAgent import evaluate_move_optimised
+from agents.Group044.experiments.EqualTimeAgent import MOVE_TIME, MAX_ITERATIONS
 
 
 class CandidateSizeMCTS(CombinedMCTS):

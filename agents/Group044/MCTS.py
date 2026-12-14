@@ -6,8 +6,8 @@ from src.AgentBase import AgentBase
 from src.Board import Board
 from src.Colour import Colour
 from src.Move import Move
-from .MCTSNode import MCTSNode, opposite
-from .Heuristics import evaluate_move_optimised
+from agents.Group044.MCTSNode import MCTSNode, opposite
+from agents.Group044.Heuristics import evaluate_move_optimised
 
 class MCTS():
     def __init__(self, iterations: int, exp_constant: float, time_limit: float | None = None) -> None:

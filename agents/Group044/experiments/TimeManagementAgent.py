@@ -1,9 +1,9 @@
 import time
 from copy import deepcopy
 
-from ..MCTS import MCTS
-from ..MCTSNode import MCTSNode, opposite
-from ..MonteCarloAgent import MonteCarloAgent
+from agents.Group044.MCTS import MCTS
+from agents.Group044.MCTSNode import MCTSNode, opposite
+from agents.Group044.MonteCarloAgent import MonteCarloAgent
 
 TOTAL_CLOCK = 300.0   # 5-minute clock per game
 SAFETY = 0.9          # only plan to use 90% of it

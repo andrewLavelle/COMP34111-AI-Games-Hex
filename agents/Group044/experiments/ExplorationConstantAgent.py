@@ -1,6 +1,6 @@
 import math
 
-from ..MonteCarloAgent import MonteCarloAgent
+from agents.Group044.MonteCarloAgent import MonteCarloAgent
 from src.Colour import Colour
 
 class _ExplorationAgent(MonteCarloAgent):

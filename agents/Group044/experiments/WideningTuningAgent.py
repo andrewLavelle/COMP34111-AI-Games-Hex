@@ -1,7 +1,7 @@
-from ..MonteCarloAgent import MonteCarloAgent
-from ..MCTSNode import MCTSNode
-from .CandidateSizeAgent import CandidateSizeMCTS
-from .EqualTimeAgent import MOVE_TIME, MAX_ITERATIONS
+from agents.Group044.MonteCarloAgent import MonteCarloAgent
+from agents.Group044.MCTSNode import MCTSNode
+from agents.Group044.experiments.CandidateSizeAgent import CandidateSizeMCTS
+from agents.Group044.experiments.EqualTimeAgent import MOVE_TIME, MAX_ITERATIONS
 
 
 class WideningTuningMCTS(CandidateSizeMCTS):

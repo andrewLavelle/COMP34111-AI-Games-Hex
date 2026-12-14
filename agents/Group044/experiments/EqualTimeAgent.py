@@ -1,9 +1,9 @@
-from ..MCTS import MCTS
-from ..MonteCarloAgent import MonteCarloAgent
+from agents.Group044.MCTS import MCTS
+from agents.Group044.MonteCarloAgent import MonteCarloAgent
 
-from .ProgressiveWideningAgent import ProgressiveWideningMCTS
-from .OptimisedHeuristicExpansionAgent import OptimisedHeuristicExpansionMCTS
-from .CombinedAgent import CombinedMCTS
+from agents.Group044.experiments.ProgressiveWideningAgent import ProgressiveWideningMCTS
+from agents.Group044.experiments.OptimisedHeuristicExpansionAgent import OptimisedHeuristicExpansionMCTS
+from agents.Group044.experiments.CombinedAgent import CombinedMCTS
 
 
 MOVE_TIME = 2.0

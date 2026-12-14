@@ -2,10 +2,10 @@ from src.Board import Board
 from src.Colour import Colour
 from src.Move import Move
 
-from ..Heuristics import shortest_path
-from ..MCTSNode import MCTSNode, opposite
-from ..MonteCarloAgent import MonteCarloAgent
-from .HeuristicExpansionAgent import HeuristicExpansionMCTS
+from agents.Group044.Heuristics import shortest_path
+from agents.Group044.MCTSNode import MCTSNode, opposite
+from agents.Group044.MonteCarloAgent import MonteCarloAgent
+from agents.Group044.experiments.HeuristicExpansionAgent import HeuristicExpansionMCTS
 
 import random
 from copy import deepcopy
