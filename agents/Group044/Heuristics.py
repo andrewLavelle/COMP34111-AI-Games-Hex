@@ -81,13 +81,17 @@ def shortest_path(board: Board, colour: Colour) -> int:
 
     return min(distances[x][size - 1] for x in range(size))
 
-def evaluate_move(board: Board, move: Move, colour: Colour) -> int:
+def evaluate_move_optimised(board: Board, move: Move, colour: Colour) -> int:
 
-    # Evaluate the board after applying the candidate move
-    new_board = deepcopy(board)
-    new_board.set_tile_colour(move.x, move.y, colour)
+    original_colour = board.tiles[move.x][move.y].colour
 
-    own_distance = shortest_path(new_board, colour)
-    opp_distance = shortest_path(new_board, opposite(colour))
+    board.set_tile_colour(move.x, move.y, colour)
 
-    return opp_distance - own_distance
+    try:
+        own_distance = shortest_path(board, colour)
+        opp_distance = shortest_path(board, opposite(colour))
+
+        return opp_distance - own_distance
+
+    finally:
+        board.set_tile_colour(move.x, move.y, original_colour)
