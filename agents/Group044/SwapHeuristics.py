@@ -37,6 +37,16 @@ _SWAP_OPENINGS = frozenset(
 ) - _FAIR_OPENINGS
 
 
+def fair_opening_moves(size: int) -> tuple[Move, ...]:
+    """Return the fair opening moves that fit on a board of the given size."""
+
+    return tuple(
+        Move(row, column)
+        for row, column in sorted(_FAIR_OPENINGS)
+        if row < size and column < size
+    )
+
+
 def should_swap_opening(move: Move, size: int) -> bool:
     """Choose whether to swap after an opening move."""
 
