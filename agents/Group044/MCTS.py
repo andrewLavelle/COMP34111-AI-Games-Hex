@@ -50,7 +50,7 @@ class MCTS():
     
     def expand(self, node: MCTSNode) -> MCTSNode:
 
-        candidates = random.sample(node.untried_moves,min(5, len(node.untried_moves)))
+        candidates = random.sample(node.untried_moves,min(10, len(node.untried_moves)))
 
         move = max(candidates,key=lambda m: evaluate_move_optimised(node.board, m, node.player_to_move))
 
