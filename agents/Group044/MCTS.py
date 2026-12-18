@@ -142,7 +142,7 @@ class MCTS():
                 if node.untried_moves:
                     return node
             else:
-                # Progressive widening elsewhere, as before.
+                # Progressive widening elsewhere, as before
                 max_children = max(1, int(2.0*node.visits**0.5))
                 if not node.is_fully_expanded() and len(node.children) < max_children:
                     return node
@@ -228,7 +228,7 @@ class MCTS():
                     good[c].add((nx, ny))
 
         # playout loop
-        max_moves = size * size  # safety cap — reached only on a full board
+        max_moves = size * size  # safety cap - reached only on a full board
         steps = 0
 
         while empty and steps < max_moves:
@@ -263,7 +263,7 @@ class MCTS():
             own.discard(chosen)
             opp_good.discard(chosen)
 
-            # Early stop — crucial for speed
+            # Early stop - crucial for speed
             if board.has_ended(colour):
                 return colour
 

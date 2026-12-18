@@ -43,7 +43,7 @@ class MonteCarloAgent(AgentBase):
             return Move(-1, -1)
 
         # Perform main mcts search and log time used from search
-        move = self.mcts.search(board, self.colour)
+        move = self.mcts.search(board, self.colour, opp_move)
         self.time_used += time.time() - start
         return move
 
