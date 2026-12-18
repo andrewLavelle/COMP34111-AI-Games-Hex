@@ -85,6 +85,11 @@ class MCTS():
             node = node.parent
     
     def best_move(self, root: MCTSNode) -> Move:
+        if not root.children:
+            # Time limit immediately hit (rare but possible)
+            # Just return any legal move instead of crashing
+            return random.choice(root.untried_moves)
+        
         best_move = max(root.children, key=lambda c: c.visits)
         assert best_move.move is not None
         return best_move.move
