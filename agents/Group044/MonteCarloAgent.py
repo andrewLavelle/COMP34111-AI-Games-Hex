@@ -13,7 +13,7 @@ import time
 SEARCH_BUDGET = 10000
 EXPLORATION_CONSTANT = 0.25
 # Time management constants
-TOTAL_BUDGET = 60.0
+TOTAL_BUDGET = 240.0
 SAFETY = 0.9
 
 
