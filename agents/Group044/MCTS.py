@@ -131,6 +131,8 @@ class MCTS():
 
             for x, y in empty:
                 board.set_tile_colour(x, y, colour)
+                if board.has_ended(colour):
+                    return colour
                 colour = opposite(colour)
 
         return Colour.RED if board.has_ended(Colour.RED) else Colour.BLUE
