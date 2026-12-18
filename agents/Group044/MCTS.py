@@ -7,7 +7,7 @@ from src.Board import Board
 from src.Colour import Colour
 from src.Move import Move
 from agents.Group044.MCTSNode import MCTSNode, opposite
-from agents.Group044.Heuristics import evaluate_move_optimised
+from agents.Group044.Heuristics import evaluate_move_optimised, NEIGHBOURS
 
 
 def _fast_copy(board: Board) -> Board:
@@ -27,7 +27,37 @@ def _fast_copy(board: Board) -> Board:
         return deepcopy(board)
 
 
+def _cheap_move_score(board: Board, move: Move, colour: Colour) -> float:
+    """O(1) ranking used to pre-filter candidates before expensive eval.
+
+    Rewards moves adjacent to own stones (connection-building) and slightly
+    penalises moves adjacent to opponent stones (blocking potential). A small
+    bias toward the far edge breaks ties on sparse boards.
+    """
+    size = board.size
+    x, y = move.x, move.y
+    score = 0.0
+    for dx, dy in NEIGHBOURS:
+        nx, ny = x + dx, y + dy
+        if 0 <= nx < size and 0 <= ny < size:
+            c = board.tiles[nx][ny].colour
+            if c == colour:
+                score += 2.0
+            elif c is not None:
+                score += 0.5
+    # Tie-breaker: for RED, larger x is toward the far (bottom) edge;
+    # for BLUE, larger y is toward the far (right) edge.
+    if colour == Colour.RED:
+        score += (size - 1 - x) * 0.1
+    else:
+        score += (size - 1 - y) * 0.1
+    return score
+
+
 class MCTS():
+    ROOT_PREFILTER_TOP_K = 30
+    EXPAND_CANDIDATES = 5
+
     def __init__(self, iterations: int, exp_constant: float, time_limit: float | None = None) -> None:
         self.iterations = iterations
         self.exp_constant = exp_constant
@@ -62,6 +92,20 @@ class MCTS():
         their_child.parent = None
         return their_child
 
+    def _prefilter_root(self, root: MCTSNode, colour: Colour) -> None:
+        """cap the root's legal moves to the top-K by heuristic.
+
+        Uses the expensive evaluator once per search, 
+        so it's a fixed overhead independent of the iteration budget.
+        """
+        if len(root.untried_moves) <= self.ROOT_PREFILTER_TOP_K:
+            return
+
+        scored = [(evaluate_move_optimised(root.board, m, colour), m)
+                  for m in root.untried_moves]
+        scored.sort(key=lambda t: t[0], reverse=True)
+        root.untried_moves = [m for _, m in scored[:self.ROOT_PREFILTER_TOP_K]]
+
     def search(self, board: Board, colour: Colour, opp_move: Move | None = None) -> Move:
         start = time.time()
 
@@ -72,6 +116,8 @@ class MCTS():
         root = reused if reused is not None else self._create_root(
             board, colour)
         self.root = root
+
+        self._prefilter_root(root, colour)
 
         for _ in range(self.iterations):
             # Check for time limit breach, stop if so
@@ -85,30 +131,50 @@ class MCTS():
             winner = self.simulate(node)
             self.backprop(node, winner)
 
-        return self.best_move(self.root)
+        move = self.best_move(self.root)
+        self._last_chosen_move = move
+        return move
 
     def select(self, node: MCTSNode) -> MCTSNode:
         while not node.is_terminal():
 
-            # Limit expansion based on the node's visit count
-            max_children = max(1, int(2.0*node.visits**0.5))
+            if node.parent is None:
+                if node.untried_moves:
+                    return node
+            else:
+                # Progressive widening elsewhere, as before.
+                max_children = max(1, int(2.0*node.visits**0.5))
+                if not node.is_fully_expanded() and len(node.children) < max_children:
+                    return node
 
-            if (not node.is_fully_expanded() and len(node.children) < max_children):
+            if not node.children:
                 return node
-
             node = node.best_child(self.exp_constant)
 
         return node
 
     def expand(self, node: MCTSNode) -> MCTSNode:
 
-        candidates = random.sample(
-            node.untried_moves, min(10, len(node.untried_moves)))
+        untried = node.untried_moves
+        if not untried:
+            return node
 
-        move = max(candidates, key=lambda m: evaluate_move_optimised(
-            node.board, m, node.player_to_move))
+        colour = node.player_to_move
+        board = node.board
 
-        node.untried_moves.remove(move)
+        if len(untried) <= self.EXPAND_CANDIDATES:
+            candidates = list(untried)
+        else:
+            candidates = sorted(
+                untried,
+                key=lambda m: _cheap_move_score(board, m, colour),
+                reverse=True,
+            )[:self.EXPAND_CANDIDATES]
+
+        move = max(candidates,
+                   key=lambda m: evaluate_move_optimised(board, m, colour))
+
+        untried.remove(move)
 
         new_board = _fast_copy(node.board)
         new_board.set_tile_colour(move.x, move.y, node.player_to_move)
@@ -121,17 +187,89 @@ class MCTS():
         return child
 
     def simulate(self, node: MCTSNode) -> Colour:
-        board = _fast_copy(node.board)
-        if not node.is_terminal():
-            # Alternate in filling random cells until a terminal position is reached.
-            empty = [(x, y) for x in range(board.size)
-                     for y in range(board.size) if board.tiles[x][y].colour is None]
-            random.shuffle(empty)
-            colour = node.player_to_move
+        """Heuristic-biased playout.       
+                Move priorities:      
+                  - 40%: contested cells (adjacent to BOTH colours)
+                  - 40%: own-adjacent cells
+                  - 15%: opponent-adjacent cells
+                  -  5%: uniform random
+                """
+        if node.is_terminal():
+            return Colour.RED if node.board.has_ended(Colour.RED) else Colour.BLUE
 
-            for x, y in empty:
-                board.set_tile_colour(x, y, colour)
-                colour = opposite(colour)
+        board = _fast_copy(node.board)
+        size = board.size
+        colour = node.player_to_move
+
+        # build empty set and adjacency sets
+        empty: set[tuple[int, int]] = set()
+        good: dict[Colour, set[tuple[int, int]]] = {
+            Colour.RED: set(), Colour.BLUE: set(),
+        }
+
+        for x in range(size):
+            for y in range(size):
+                if board.tiles[x][y].colour is None:
+                    empty.add((x, y))
+                else:
+                    # Existing stone contributes its empty neighbours
+                    stone_colour = board.tiles[x][y].colour
+                    for dx, dy in NEIGHBOURS:
+                        nx, ny = x + dx, y + dy
+                        if 0 <= nx < size and 0 <= ny < size \
+                                and board.tiles[nx][ny].colour is None:
+                            good[stone_colour].add((nx, ny))
+
+        def add_good_from(x: int, y: int, c: Colour) -> None:
+            for dx, dy in NEIGHBOURS:
+                nx, ny = x + dx, y + dy
+                if 0 <= nx < size and 0 <= ny < size \
+                        and board.tiles[nx][ny].colour is None:
+                    good[c].add((nx, ny))
+
+        # playout loop
+        max_moves = size * size  # safety cap — reached only on a full board
+        steps = 0
+
+        while empty and steps < max_moves:
+            own = good[colour]
+            opp_good = good[opposite(colour)]
+
+            # Weighted fall-through selection
+            r = random.random()
+            chosen = None
+
+            if r < 0.40:
+                contested = list(own & opp_good)
+                if contested:
+                    chosen = random.choice(contested)
+
+            if chosen is None and r < 0.80:
+                own_list = list(own)
+                if own_list:
+                    chosen = random.choice(own_list)
+
+            if chosen is None and r < 0.95:
+                opp_list = list(opp_good)
+                if opp_list:
+                    chosen = random.choice(opp_list)
+
+            if chosen is None:
+                chosen = random.choice(tuple(empty))
+
+            x, y = chosen
+            board.set_tile_colour(x, y, colour)
+            empty.discard(chosen)
+            own.discard(chosen)
+            opp_good.discard(chosen)
+
+            # Early stop — crucial for speed
+            if board.has_ended(colour):
+                return colour
+
+            add_good_from(x, y, colour)
+            colour = opposite(colour)
+            steps += 1
 
         return Colour.RED if board.has_ended(Colour.RED) else Colour.BLUE
 
