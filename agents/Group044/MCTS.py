@@ -187,19 +187,89 @@ class MCTS():
         return child
 
     def simulate(self, node: MCTSNode) -> Colour:
-        board = _fast_copy(node.board)
-        if not node.is_terminal():
-            # Alternate in filling random cells until a terminal position is reached.
-            empty = [(x, y) for x in range(board.size)
-                     for y in range(board.size) if board.tiles[x][y].colour is None]
-            random.shuffle(empty)
-            colour = node.player_to_move
+        """Heuristic-biased playout.       
+                Move priorities:      
+                  - 40%: contested cells (adjacent to BOTH colours)
+                  - 40%: own-adjacent cells
+                  - 15%: opponent-adjacent cells
+                  -  5%: uniform random
+                """
+        if node.is_terminal():
+            return Colour.RED if node.board.has_ended(Colour.RED) else Colour.BLUE
 
-            for x, y in empty:
-                board.set_tile_colour(x, y, colour)
-                if board.has_ended(colour):
-                    return colour
-                colour = opposite(colour)
+        board = _fast_copy(node.board)
+        size = board.size
+        colour = node.player_to_move
+
+        # build empty set and adjacency sets
+        empty: set[tuple[int, int]] = set()
+        good: dict[Colour, set[tuple[int, int]]] = {
+            Colour.RED: set(), Colour.BLUE: set(),
+        }
+
+        for x in range(size):
+            for y in range(size):
+                if board.tiles[x][y].colour is None:
+                    empty.add((x, y))
+                else:
+                    # Existing stone contributes its empty neighbours
+                    stone_colour = board.tiles[x][y].colour
+                    for dx, dy in NEIGHBOURS:
+                        nx, ny = x + dx, y + dy
+                        if 0 <= nx < size and 0 <= ny < size \
+                                and board.tiles[nx][ny].colour is None:
+                            good[stone_colour].add((nx, ny))
+
+        def add_good_from(x: int, y: int, c: Colour) -> None:
+            for dx, dy in NEIGHBOURS:
+                nx, ny = x + dx, y + dy
+                if 0 <= nx < size and 0 <= ny < size \
+                        and board.tiles[nx][ny].colour is None:
+                    good[c].add((nx, ny))
+
+        # playout loop
+        max_moves = size * size  # safety cap — reached only on a full board
+        steps = 0
+
+        while empty and steps < max_moves:
+            own = good[colour]
+            opp_good = good[opposite(colour)]
+
+            # Weighted fall-through selection
+            r = random.random()
+            chosen = None
+
+            if r < 0.40:
+                contested = list(own & opp_good)
+                if contested:
+                    chosen = random.choice(contested)
+
+            if chosen is None and r < 0.80:
+                own_list = list(own)
+                if own_list:
+                    chosen = random.choice(own_list)
+
+            if chosen is None and r < 0.95:
+                opp_list = list(opp_good)
+                if opp_list:
+                    chosen = random.choice(opp_list)
+
+            if chosen is None:
+                chosen = random.choice(tuple(empty))
+
+            x, y = chosen
+            board.set_tile_colour(x, y, colour)
+            empty.discard(chosen)
+            own.discard(chosen)
+            opp_good.discard(chosen)
+
+            # Early stop — crucial for speed
+            if board.has_ended(colour):
+                return colour
+
+            add_good_from(x, y, colour)
+            colour = opposite(colour)
+            steps += 1
 
         return Colour.RED if board.has_ended(Colour.RED) else Colour.BLUE
 
